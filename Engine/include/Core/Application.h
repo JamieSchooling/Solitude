@@ -72,4 +72,4 @@ private:
 	std::vector<RegisteredSubsystem> m_subsystems;
 };
 
-extern SLTD_API Application* CreateApplication();
+extern Application* CreateApplication();

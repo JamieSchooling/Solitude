@@ -9,6 +9,7 @@ target_sources(${CORE_LIBRARY}
         "src/Core/Application.cpp" 
         "src/Rendering/Window.cpp"
         "src/Core/EventSystem.cpp"
+        "src/Core/ModuleLoader.cpp"
     PRIVATE
     FILE_SET HEADERS
     BASE_DIRS
@@ -18,7 +19,10 @@ target_sources(${CORE_LIBRARY}
         "include/Core/Application.h"
         "include/Core/Subsystem.h"
         "include/Solitude.h" 
-        "include/Rendering/Window.h" "include/Core/Event.h" "include/Core/EventSystem.h")
+        "include/Rendering/Window.h"
+        "include/Core/Event.h" 
+        "include/Core/EventSystem.h" 
+        "include/Core/ModuleLoader.h")
 
 target_include_directories(${CORE_LIBRARY}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"

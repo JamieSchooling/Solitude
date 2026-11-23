@@ -2,8 +2,9 @@
 
 #include <Core/EventSystem.h>
 #include <Rendering/Window.h>
+#include <Core/ModuleLoader.h>
 
-#include "Core/ProjectManager.h"
+#include <iostream>
 
 Application* CreateApplication()
 {
@@ -36,18 +37,20 @@ void Editor::Bootstrap()
 		}
 	}*/
 
-	ProjectManager projectManager;
+	m_projectManager.Initialise(projectPath);
 
-	projectManager.Initialise(projectPath);
-
-	while (!projectManager.IsProjectLoaded() && Window::Get().IsOpen())
+	while (!m_projectManager.IsProjectLoaded() && Window::Get().IsOpen())
 	{
 		PreUpdate();
 		Update();
-		projectManager.Update();
+		m_projectManager.Update();
 		PostUpdate();
 		FinaliseUpdate();
 	}
+
+	s_projectDirectoryPath = m_projectManager.GetProjectPath();
+
+	LoadGameModule();
 }
 
 void Editor::Initialise()
@@ -69,4 +72,22 @@ void Editor::Shutdown()
 {
 	RemoveSubsystem<Window>();
 	RemoveSubsystem<EventSystem>();
+	m_projectManager.FreeProject();
+	m_projectManager.SerialiseProjectData();
+}
+
+void Editor::LoadGameModule()
+{
+	std::filesystem::path path = s_projectDirectoryPath / "Library" / "GameAssembly";
+
+	void* lib = ModuleLoader::Load(path.string().c_str());
+	if (!lib)
+	{
+		return;
+	}
+
+	using HandshakeFn = void (*)();
+	auto fn = ModuleLoader::GetSymbol(lib, "Handshake");
+	HandshakeFn Handshake = reinterpret_cast<HandshakeFn>(fn);
+	Handshake();
 }

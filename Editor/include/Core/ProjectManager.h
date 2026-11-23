@@ -105,15 +105,17 @@ private:
 	#pragma once
 
 	#include <iostream>
+
+	extern "C" __declspec(dllexport)
+	void Handshake();
 	)SCRIPT";
 
 	const char* m_sampleScriptTemplate = R"SCRIPT(
 	#include "SampleScript.h"
 
-	int main()
+	void Handshake()
 	{
 		std::cout << "Hello Solitude." << std::endl;
-		return 0;
 	}
 	)SCRIPT";
 };
