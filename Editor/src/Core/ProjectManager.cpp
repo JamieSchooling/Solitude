@@ -19,6 +19,8 @@
 
 #include <ctime>
 
+#include <Core/Logger.h>
+
 void ProjectManager::Initialise(std::filesystem::path projectPath)
 {
 	if (!projectPath.empty())
@@ -434,16 +436,16 @@ void ProjectManager::CreateProject(std::filesystem::path projectPath)
 		options.redirect.out.type = reproc::redirect::parent;
 		options.redirect.err.type = reproc::redirect::parent;
 
-		std::cout << "Running CMake..." << std::endl;
+		Logger::Info("Running CMake...");
 
 		auto [status, ec] = reproc::run(args, options);
 
 		if (ec)
 		{
-			std::cout << "Process failed to launch: " << ec.message() << std::endl;
+			Logger::Error("Process failed to launch: {}", ec.message());
 		}
 
-		std::cout << status << std::endl;
+		Logger::Info("Process exited with status: {}", status);
 	}
 
 	{
@@ -454,16 +456,16 @@ void ProjectManager::CreateProject(std::filesystem::path projectPath)
 		options.redirect.out.type = reproc::redirect::parent;
 		options.redirect.err.type = reproc::redirect::parent;
 
-		std::cout << "Building DLL..." << std::endl;
+		Logger::Info("Building DLL...");
 
 		auto [status, ec] = reproc::run(args, options);
 
 		if (ec)
 		{
-			std::cout << "Process failed to launch: " << ec.message() << std::endl;
+			Logger::Error("Process failed to launch: {}", ec.message());
 		}
 
-		std::cout << status << std::endl;
+		Logger::Info("Process exited with status: {}", status);
 	}
 
 	JSON json = CreateProjectJson();

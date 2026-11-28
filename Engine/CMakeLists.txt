@@ -10,6 +10,8 @@ target_sources(${CORE_LIBRARY}
         "src/Rendering/Window.cpp"
         "src/Core/EventSystem.cpp"
         "src/Core/ModuleLoader.cpp"
+        
+        
     PRIVATE
     FILE_SET HEADERS
     BASE_DIRS
@@ -22,7 +24,8 @@ target_sources(${CORE_LIBRARY}
         "include/Rendering/Window.h"
         "include/Core/Event.h" 
         "include/Core/EventSystem.h" 
-        "include/Core/ModuleLoader.h")
+        "include/Core/ModuleLoader.h" 
+        "include/Core/Logger.h")
 
 target_include_directories(${CORE_LIBRARY}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -42,6 +45,13 @@ set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
+FetchContent_Declare(spdlog
+    GIT_REPOSITORY https://github.com/gabime/spdlog.git
+    GIT_TAG v1.17.0
+	GIT_SHALLOW TRUE
+	GIT_PROGRESS TRUE
+)
+
 FetchContent_Declare(imgui
     URL https://github.com/ocornut/imgui/archive/refs/tags/v1.92.7-docking.zip
 )
@@ -53,7 +63,7 @@ FetchContent_Declare(json
 	GIT_PROGRESS TRUE
 )
 
-FetchContent_MakeAvailable(glfw imgui json)
+FetchContent_MakeAvailable(glfw spdlog imgui json)
 
 add_library(imgui STATIC
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -74,5 +84,6 @@ target_include_directories(imgui
 )
 
 target_link_libraries(${CORE_LIBRARY} PUBLIC glfw)
+target_link_libraries(${CORE_LIBRARY} PUBLIC spdlog::spdlog $<$<BOOL:${MINGW}>:ws2_32>)
 target_link_libraries(${CORE_LIBRARY} PUBLIC imgui)
 target_link_libraries(${CORE_LIBRARY} PUBLIC nlohmann_json::nlohmann_json)

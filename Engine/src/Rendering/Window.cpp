@@ -7,6 +7,7 @@
 #include <iostream>
 #include "Core/Event.h"
 #include "Core/EventSystem.h"
+#include <Core/Logger.h>
 
 void Window::Start(const SubsystemParams& params)
 {
@@ -29,7 +30,7 @@ void Window::Start(const SubsystemParams& params)
 
 	if (m_glfwInstance == nullptr)
 	{
-		std::cout << "Failed to create GLFW window" << std::endl;
+		Logger::Error("Failed to create GLFW window.");
 		glfwTerminate();
 		return;
 	}
@@ -37,7 +38,7 @@ void Window::Start(const SubsystemParams& params)
 
 	if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress))
 	{
-		std::cout << "Failed to initialize GLAD" << std::endl;
+		Logger::Error("Failed to initialize GLAD");
 		return;
 	}
 

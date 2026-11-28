@@ -6,6 +6,8 @@
 
 #include <iostream>
 
+#include <Core/Logger.h>
+
 Application* CreateApplication()
 {
 	return new Editor();
