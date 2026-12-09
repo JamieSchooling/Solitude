@@ -17,5 +17,6 @@ private:
 	ProjectManager m_projectManager;
 	inline static std::filesystem::path s_projectDirectoryPath;
 
+	void BuildReflectionRegistry();
 	void LoadGameModule();
 };

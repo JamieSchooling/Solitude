@@ -6,6 +6,7 @@
 
 #include <iostream>
 
+#include <Reflection/Reflection.h>
 #include <Core/Logger.h>
 
 Application* CreateApplication()
@@ -52,6 +53,7 @@ void Editor::Bootstrap()
 
 	s_projectDirectoryPath = m_projectManager.GetProjectPath();
 
+	BuildReflectionRegistry();
 	LoadGameModule();
 }
 
@@ -76,6 +78,15 @@ void Editor::Shutdown()
 	RemoveSubsystem<EventSystem>();
 	m_projectManager.FreeProject();
 	m_projectManager.SerialiseProjectData();
+}
+
+void Editor::BuildReflectionRegistry()
+{
+	ReflectionModule* engine = GetReflectionModule();
+	for (auto& comp : engine->Components)
+	{
+		ReflectionRegistry::Get().push_back(comp);
+	}
 }
 
 void Editor::LoadGameModule()

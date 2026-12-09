@@ -25,7 +25,8 @@ target_sources(${CORE_LIBRARY}
         "include/Core/Event.h" 
         "include/Core/EventSystem.h" 
         "include/Core/ModuleLoader.h" 
-        "include/Core/Logger.h")
+        "include/Core/Logger.h" 
+        "include/Reflection/Property.h" "include/Reflection/PropertyType.h" "include/Rendering/Colour.h" "include/Reflection/PropertyAttributes.h" "include/Reflection/ComponentReflection.h" "include/Reflection/ReflectionRegistry.h" "include/Reflection/ReflectionModule.h" "include/Reflection/Reflection.h" "include/Transform/Transform.h")
 
 target_include_directories(${CORE_LIBRARY}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -45,6 +46,14 @@ set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 
+FetchContent_Declare(
+	glm
+	GIT_REPOSITORY	https://github.com/g-truc/glm.git
+	GIT_TAG 	1.0.3
+	GIT_SHALLOW TRUE
+	GIT_PROGRESS TRUE
+)
+
 FetchContent_Declare(spdlog
     GIT_REPOSITORY https://github.com/gabime/spdlog.git
     GIT_TAG v1.17.0
@@ -63,7 +72,21 @@ FetchContent_Declare(json
 	GIT_PROGRESS TRUE
 )
 
-FetchContent_MakeAvailable(glfw spdlog imgui json)
+FetchContent_Declare(entt
+	GIT_REPOSITORY	https://github.com/skypjack/entt.git
+	GIT_TAG			v4.0.0
+	GIT_SHALLOW TRUE
+	GIT_PROGRESS TRUE
+)
+
+FetchContent_Declare(magic_enum
+    GIT_REPOSITORY https://github.com/Neargye/magic_enum.git
+    GIT_TAG v0.10.0
+	GIT_SHALLOW TRUE
+	GIT_PROGRESS TRUE
+)
+
+FetchContent_MakeAvailable(glfw glm spdlog imgui json entt magic_enum)
 
 add_library(imgui STATIC
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -84,6 +107,9 @@ target_include_directories(imgui
 )
 
 target_link_libraries(${CORE_LIBRARY} PUBLIC glfw)
+target_link_libraries(${CORE_LIBRARY} PUBLIC glm)
 target_link_libraries(${CORE_LIBRARY} PUBLIC spdlog::spdlog $<$<BOOL:${MINGW}>:ws2_32>)
 target_link_libraries(${CORE_LIBRARY} PUBLIC imgui)
 target_link_libraries(${CORE_LIBRARY} PUBLIC nlohmann_json::nlohmann_json)
+target_link_libraries(${CORE_LIBRARY} PUBLIC EnTT)
+target_link_libraries(${CORE_LIBRARY} PUBLIC magic_enum::magic_enum)
