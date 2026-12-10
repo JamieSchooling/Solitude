@@ -1,6 +1,10 @@
 add_library (${CORE_LIBRARY} SHARED)
 
-set_property(TARGET ${CORE_LIBRARY} PROPERTY CXX_STANDARD 20)
+set(SDK_DIR "$<TARGET_FILE_DIR:${APPLICATION}>/resources/SDK")
+set_target_properties(${CORE_LIBRARY} PROPERTIES
+	CXX_STANDARD 20
+    ARCHIVE_OUTPUT_DIRECTORY "${SDK_DIR}/lib/$<0:>"
+)
 
 target_compile_definitions(${CORE_LIBRARY} PRIVATE BUILDING_CORE_LIBRARY)
 
@@ -10,6 +14,7 @@ target_sources(${CORE_LIBRARY}
         "src/Rendering/Window.cpp"
         "src/Core/EventSystem.cpp"
         "src/Core/ModuleLoader.cpp"
+        "src/Core/Logger.cpp"
         
         
     PRIVATE
@@ -26,7 +31,15 @@ target_sources(${CORE_LIBRARY}
         "include/Core/EventSystem.h" 
         "include/Core/ModuleLoader.h" 
         "include/Core/Logger.h" 
-        "include/Reflection/Property.h" "include/Reflection/PropertyType.h" "include/Rendering/Colour.h" "include/Reflection/PropertyAttributes.h" "include/Reflection/ComponentReflection.h" "include/Reflection/ReflectionRegistry.h" "include/Reflection/ReflectionModule.h" "include/Reflection/Reflection.h" "include/Transform/Transform.h")
+        "include/Reflection/Property.h" 
+        "include/Reflection/PropertyType.h" 
+        "include/Rendering/Colour.h" 
+        "include/Reflection/PropertyAttributes.h" 
+        "include/Reflection/ComponentReflection.h" 
+        "include/Reflection/ReflectionRegistry.h" 
+        "include/Reflection/ReflectionModule.h" 
+        "include/Reflection/Reflection.h"
+        "include/Transform/Transform.h")
 
 target_include_directories(${CORE_LIBRARY}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -86,7 +99,15 @@ FetchContent_Declare(magic_enum
 	GIT_PROGRESS TRUE
 )
 
-FetchContent_MakeAvailable(glfw glm spdlog imgui json entt magic_enum)
+set(REPROC++ ON)
+FetchContent_Declare(reproc++
+    GIT_REPOSITORY https://github.com/daandemeyer/reproc.git
+    GIT_TAG 14.2.8
+	GIT_SHALLOW TRUE
+	GIT_PROGRESS TRUE
+)
+
+FetchContent_MakeAvailable(glfw glm spdlog imgui json entt magic_enum reproc++)
 
 add_library(imgui STATIC
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -108,8 +129,18 @@ target_include_directories(imgui
 
 target_link_libraries(${CORE_LIBRARY} PUBLIC glfw)
 target_link_libraries(${CORE_LIBRARY} PUBLIC glm)
-target_link_libraries(${CORE_LIBRARY} PUBLIC spdlog::spdlog $<$<BOOL:${MINGW}>:ws2_32>)
+target_link_libraries(${CORE_LIBRARY} PRIVATE spdlog::spdlog $<$<BOOL:${MINGW}>:ws2_32>)
 target_link_libraries(${CORE_LIBRARY} PUBLIC imgui)
 target_link_libraries(${CORE_LIBRARY} PUBLIC nlohmann_json::nlohmann_json)
 target_link_libraries(${CORE_LIBRARY} PUBLIC EnTT)
 target_link_libraries(${CORE_LIBRARY} PUBLIC magic_enum::magic_enum)
+target_link_libraries(${CORE_LIBRARY} PUBLIC reproc++)
+
+add_custom_command(TARGET "${CORE_LIBRARY}" POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_CURRENT_SOURCE_DIR}/include ${SDK_DIR}/include
+
+    COMMAND ${CMAKE_COMMAND} -E copy
+        "${CMAKE_CURRENT_SOURCE_DIR}/EngineConfig.cmake"
+        "${SDK_DIR}"
+)

@@ -13,9 +13,7 @@
 #include <ZipLib/ZipArchive.h>
 #include <ZipLib/ZipFile.h>
 
-#include <reproc++/reproc.hpp>
-#include <reproc++/run.hpp>
-#include <reproc++/arguments.hpp>
+#include "Build-System/BuildSystem.h"
 
 #include <ctime>
 
@@ -308,7 +306,11 @@ ProjectLoadResult ProjectManager::LoadProject(std::filesystem::path projectPath)
 
 	m_currentProjectName = projectInfo.Name;
 	m_currentProjectAssetsPath = projectInfo.AssetsDirectoryPath;
+	m_currentProjectLibraryPath = m_currentProjectPath / "Library";
 	//m_startupScene = projectInfo.StartupScene;
+
+	BuildSystem::ConfigureProject(m_currentProjectPath);
+	BuildSystem::BuildProjectAssembly(m_currentProjectPath);
 
 	if (!ExistsInProjectList(projectPath)) m_projectList.push_back(projectInfo);
 	SerialiseProjectList();
@@ -396,9 +398,6 @@ void ProjectManager::CreateProject(std::filesystem::path projectPath)
 		sampleScriptCppFile.close();
 	}
 
-	std::filesystem::path cmake = Application::GetResourcePath() / "bin" / "third-party" / "cmake" / "bin" / "cmake.exe";
-	std::filesystem::path build = m_currentProjectLibraryPath / "build";
-
 	std::filesystem::path cmakeList = m_currentProjectLibraryPath / "CMakeLists.txt";
 	std::ofstream cmakeFile(cmakeList);
 
@@ -418,6 +417,17 @@ void ProjectManager::CreateProject(std::filesystem::path projectPath)
 
 		pos = cmakeListsContent.find(projectAssetPathPlaceholder);
 	}
+
+	std::string engineSDKPathPlaceholder = "[ENGINE_SDK_PATH]";
+	std::filesystem::path engineSDKPath = std::filesystem::absolute(Application::GetResourcePath()) / "SDK";
+	pos = cmakeListsContent.find(engineSDKPathPlaceholder);
+	while (pos != std::string::npos)
+	{
+		cmakeListsContent.replace(pos, engineSDKPathPlaceholder.size(), engineSDKPath.generic_string());
+
+		pos = cmakeListsContent.find(engineSDKPathPlaceholder);
+	}
+
 	if (cmakeFile.is_open())
 	{
 		cmakeFile << cmakeListsContent;
@@ -429,44 +439,9 @@ void ProjectManager::CreateProject(std::filesystem::path projectPath)
 		throw std::runtime_error("Unable to open file for writing: " + cmakeList.string());
 	}
 
-	{
-		std::vector<std::string> args = { cmake.string(), "-S", m_currentProjectLibraryPath.string(), "-B", build.string() }; 
 
-		reproc::options options;
-		options.redirect.out.type = reproc::redirect::parent;
-		options.redirect.err.type = reproc::redirect::parent;
-
-		Logger::Info("Running CMake...");
-
-		auto [status, ec] = reproc::run(args, options);
-
-		if (ec)
-		{
-			Logger::Error("Process failed to launch: {}", ec.message());
-		}
-
-		Logger::Info("Process exited with status: {}", status);
-	}
-
-	{
-		// cmake --build build --config build
-		std::vector<std::string> args = { cmake.string(), "--build", build.string(), "--config Release" };
-
-		reproc::options options;
-		options.redirect.out.type = reproc::redirect::parent;
-		options.redirect.err.type = reproc::redirect::parent;
-
-		Logger::Info("Building DLL...");
-
-		auto [status, ec] = reproc::run(args, options);
-
-		if (ec)
-		{
-			Logger::Error("Process failed to launch: {}", ec.message());
-		}
-
-		Logger::Info("Process exited with status: {}", status);
-	}
+	BuildSystem::ConfigureProject(m_currentProjectPath);
+	BuildSystem::BuildProjectAssembly(m_currentProjectPath);
 
 	JSON json = CreateProjectJson();
 

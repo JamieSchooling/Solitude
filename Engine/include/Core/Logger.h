@@ -13,10 +13,22 @@ public:
 		InfoImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
+	template <typename T>
+	static void Info(T msg)
+	{
+		InfoImpl(std::format("{}", msg));
+	}
+
 	template <typename... Args>
 	static void Error(std::format_string<Args...> fmt, Args&&... args)
 	{
 		ErrorImpl(std::format(fmt, std::forward<Args>(args)...));
+	}
+
+	template <typename T>
+	static void Error(T msg)
+	{
+		ErrorImpl(std::format("{}", msg));
 	}
 
 	template <typename... Args>
@@ -25,10 +37,22 @@ public:
 		TraceImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
+	template <typename T>
+	static void Trace(T msg)
+	{
+		TraceImpl(std::format("{}", msg));
+	}
+
 	template <typename... Args>
 	static void Warn(std::format_string<Args...> fmt, Args&&... args)
 	{
 		WarnImpl(std::format(fmt, std::forward<Args>(args)...));
+	}
+
+	template <typename T>
+	static void Warn(T msg)
+	{
+		WarnImpl(std::format("{}", msg));
 	}
 
 	template <typename... Args>
@@ -37,10 +61,22 @@ public:
 		CriticalImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
+	template <typename T>
+	static void Critical(T msg)
+	{
+		CriticalImpl(std::format("{}", msg));
+	}
+
 	template <typename... Args>
 	static void Debug(std::format_string<Args...> fmt, Args&&... args)
 	{
 		DebugImpl(std::format(fmt, std::forward<Args>(args)...));
+	}
+
+	template <typename T>
+	static void Debug(T msg)
+	{
+		DebugImpl(std::format("{}", msg));
 	}
 
 private:

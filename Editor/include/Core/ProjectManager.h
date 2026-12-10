@@ -94,11 +94,18 @@ private:
 
 	file(GLOB_RECURSE sources CONFIGURE_DEPENDS "[PROJECT_ASSET_PATH]/*.cpp" "[PROJECT_ASSET_PATH]/*.h")
 	target_sources(${GAME} PRIVATE ${sources})
-
+	
 	set_target_properties(${GAME} PROPERTIES
 		CXX_STANDARD 20
 		RUNTIME_OUTPUT_DIRECTORY "[PROJECT_LIBRARY_PATH]/$<0:>"
 	)
+
+	set(CMAKE_PREFIX_PATH "[ENGINE_SDK_PATH]")
+
+	find_package(Engine REQUIRED)
+
+	target_link_libraries(${GAME} PRIVATE Solitude::Engine)
+	
 	)CMAKE";
 
 	const char* m_sampleHeaderTemplate = R"SCRIPT(
@@ -112,10 +119,12 @@ private:
 
 	const char* m_sampleScriptTemplate = R"SCRIPT(
 	#include "SampleScript.h"
-
-	void Handshake()
+	
+	#include <Core/Logger.h>
+	
+	void Handshake() 
 	{
-		std::cout << "Hello Solitude." << std::endl;
+		Logger::Info("Hello Solitude.");
 	}
 	)SCRIPT";
 };

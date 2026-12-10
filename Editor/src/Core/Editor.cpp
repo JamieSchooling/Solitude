@@ -1,5 +1,7 @@
 #include "Core/Editor.h"
 
+#include <Core/EntryPoint.h>
+
 #include <Core/EventSystem.h>
 #include <Rendering/Window.h>
 #include <Core/ModuleLoader.h>
@@ -16,6 +18,8 @@ Application* CreateApplication()
 
 void Editor::Bootstrap()
 {
+	Logger::Info("Test");
+
 	{
 		AddSubsystem<EventSystem>(UpdatePhase::Always);
 	}
