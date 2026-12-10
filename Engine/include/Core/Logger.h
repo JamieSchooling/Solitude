@@ -2,81 +2,53 @@
 
 #include "Solitude.h"
 
-#include "spdlog/spdlog.h"
+#include <format>
 
 class SLTD_API Logger
 {
 public:
 	template <typename... Args>
-	static void Info(spdlog::format_string_t<Args...> fmt, Args &&...args)
+	static void Info(std::format_string<Args...> fmt, Args&&... args)
 	{
-		spdlog::info(fmt, std::forward<Args>(args)...);
-	}
-
-	template <typename T>
-	static void Info(const T& msg)
-	{
-		spdlog::info(msg);
+		InfoImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
 	template <typename... Args>
-	static void Error(spdlog::format_string_t<Args...> fmt, Args &&...args)
+	static void Error(std::format_string<Args...> fmt, Args&&... args)
 	{
-		spdlog::error(fmt, std::forward<Args>(args)...);
-	}
-
-	template <typename T>
-	static void Error(const T& msg)
-	{
-		spdlog::error(msg);
-	}
-	
-	template <typename... Args>
-	static void Trace(spdlog::format_string_t<Args...> fmt, Args &&...args)
-	{
-		spdlog::trace(fmt, std::forward<Args>(args)...);
-	}
-
-	template <typename T>
-	static void Trace(const T& msg)
-	{
-		spdlog::trace(msg);
+		ErrorImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
 	template <typename... Args>
-	static void Warn(spdlog::format_string_t<Args...> fmt, Args &&...args)
+	static void Trace(std::format_string<Args...> fmt, Args&&... args)
 	{
-		spdlog::warn(fmt, std::forward<Args>(args)...);
-	}
-
-	template <typename T>
-	static void Warn(const T& msg)
-	{
-		spdlog::warn(msg);
+		TraceImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
 	template <typename... Args>
-	static void Critical(spdlog::format_string_t<Args...> fmt, Args &&...args)
+	static void Warn(std::format_string<Args...> fmt, Args&&... args)
 	{
-		spdlog::critical(fmt, std::forward<Args>(args)...);
-	}
-
-	template <typename T>
-	static void Critical(const T& msg)
-	{
-		spdlog::critical(msg);
+		WarnImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
 	template <typename... Args>
-	static void Debug(spdlog::format_string_t<Args...> fmt, Args &&...args)
+	static void Critical(std::format_string<Args...> fmt, Args&&... args)
 	{
-		spdlog::debug(fmt, std::forward<Args>(args)...);
+		CriticalImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
 
-	template <typename T>
-	static void Debug(const T& msg)
+	template <typename... Args>
+	static void Debug(std::format_string<Args...> fmt, Args&&... args)
 	{
-		spdlog::debug(msg);
+		DebugImpl(std::format(fmt, std::forward<Args>(args)...));
 	}
+
+private:
+	static void InfoImpl(const std::string& message);
+	static void ErrorImpl(const std::string& message);
+	static void TraceImpl(const std::string& message);
+	static void WarnImpl(const std::string& message);
+	static void CriticalImpl(const std::string& message);
+	static void DebugImpl(const std::string& message);
 
 };
