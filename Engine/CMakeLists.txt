@@ -39,7 +39,10 @@ target_sources(${CORE_LIBRARY}
         "include/Reflection/ReflectionRegistry.h" 
         "include/Reflection/ReflectionModule.h" 
         "include/Reflection/Reflection.h"
-        "include/Transform/Transform.h")
+        "include/Transform/Transform.h" 
+        "include/ECS/ComponentStorage.h" 
+        "include/ECS/Entity.h" 
+        "include/ECS/Registry.h")
 
 target_include_directories(${CORE_LIBRARY}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"

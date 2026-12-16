@@ -5,6 +5,7 @@
 #include "Reflection/ReflectionModule.h"
 #include "Reflection/ReflectionRegistry.h"
 #include "Reflection/PropertyAttributes.h"
+#include "Reflection/TypeID.h"
 
 #include "Core/Logger.h"
 
@@ -30,7 +31,10 @@
         return true; \
     }()
 
+
 #define END_REFLECT(Component) \
+	static constexpr TypeID TYPE_ID = Hash(#Component); \
+	static constexpr const char* TYPE_NAME = #Component; \
     static inline bool _reg_##Component = []() { \
 		Logger::Debug("Registering: {}", #Component); \
         GetReflectionModule()->Components.push_back(std::make_shared<ComponentReflection<Component>>(#Component, props, headers)); \
