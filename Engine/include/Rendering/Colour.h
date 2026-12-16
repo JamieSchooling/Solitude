@@ -1,17 +1,17 @@
 #pragma once
 
-#include <glm/glm.hpp>
+#include "Maths/Vector4.h"
 
 #include "Solitude.h"
 
 struct SLTD_API Colour
 {
-	Colour(glm::vec4 colour = White) : ColourValue(colour) {}
-	glm::vec4 ColourValue;
+	Colour(Vector4 colour = White) : ColourValue(colour) {}
+	Vector4 ColourValue;
 
-	static constexpr glm::vec4 White = glm::vec4(1.0f);
-	static constexpr glm::vec4 Black = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
-	static constexpr glm::vec4 Red = glm::vec4(1.0f, 0.0f, 0.0f, 1.0f);
-	static constexpr glm::vec4 Green = glm::vec4(0.0f, 1.0f, 0.0f, 1.0f);
-	static constexpr glm::vec4 Blue = glm::vec4(0.0f, 0.0f, 1.0f, 1.0f);
+	static constexpr Vector4 White = Vector4(1.0f);
+	static constexpr Vector4 Black = Vector4(0.0f, 0.0f, 0.0f, 1.0f);
+	static constexpr Vector4 Red = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
+	static constexpr Vector4 Green = Vector4(0.0f, 1.0f, 0.0f, 1.0f);
+	static constexpr Vector4 Blue = Vector4(0.0f, 0.0f, 1.0f, 1.0f);
 };

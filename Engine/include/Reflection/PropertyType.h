@@ -3,7 +3,11 @@
 #include "Reflection/Property.h"
 #include "Rendering/Colour.h"
 
-#include <glm/glm.hpp>
+#include "Maths/Matrix4.h"
+#include "Maths/Quaternion.h"
+#include "Maths/Vector2.h"
+#include "Maths/Vector3.h"
+#include "Maths/Vector4.h"
 
 enum class PropertyType
 {
@@ -48,25 +52,25 @@ struct PropertyTypeResolver<int>
 };
 
 template<>
-struct PropertyTypeResolver<glm::vec2>
+struct PropertyTypeResolver<Vector2>
 {
 	static constexpr PropertyType Type = PropertyType::Vec2;
 };
 
 template<>
-struct PropertyTypeResolver<glm::vec3>
+struct PropertyTypeResolver<Vector3>
 {
 	static constexpr PropertyType Type = PropertyType::Vec3;
 };
 
 template<>
-struct PropertyTypeResolver<glm::vec4>
+struct PropertyTypeResolver<Vector4>
 {
 	static constexpr PropertyType Type = PropertyType::Vec4;
 };
 
 template<>
-struct PropertyTypeResolver<glm::quat>
+struct PropertyTypeResolver<Quaternion>
 {
 	static constexpr PropertyType Type = PropertyType::Quaternion;
 };

@@ -15,6 +15,11 @@ target_sources(${CORE_LIBRARY}
         "src/Core/EventSystem.cpp"
         "src/Core/ModuleLoader.cpp"
         "src/Core/Logger.cpp"
+        "src/Scenes/Scene.cpp"
+        "src/Maths/Vector3.cpp" 
+        "src/Maths/Vector4.cpp"
+        "src/Maths/Quaternion.cpp"
+        "src/Maths/Matrix4.cpp"
         
         
     PRIVATE
@@ -42,7 +47,11 @@ target_sources(${CORE_LIBRARY}
         "include/Transform/Transform.h" 
         "include/ECS/ComponentStorage.h" 
         "include/ECS/Entity.h" 
-        "include/ECS/Registry.h")
+        "include/ECS/Registry.h" 
+        "include/Maths/Vector3.h" 
+        "include/Maths/Vector4.h"
+        "include/Maths/Quaternion.h" 
+        "include/Maths/Matrix4.h")
 
 target_include_directories(${CORE_LIBRARY}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -124,7 +133,7 @@ target_include_directories(imgui
 )
 
 target_link_libraries(${CORE_LIBRARY} PUBLIC glfw)
-target_link_libraries(${CORE_LIBRARY} PUBLIC glm)
+target_link_libraries(${CORE_LIBRARY} PRIVATE glm)
 target_link_libraries(${CORE_LIBRARY} PRIVATE spdlog::spdlog $<$<BOOL:${MINGW}>:ws2_32>)
 target_link_libraries(${CORE_LIBRARY} PUBLIC imgui)
 target_link_libraries(${CORE_LIBRARY} PUBLIC nlohmann_json::nlohmann_json)

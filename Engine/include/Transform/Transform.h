@@ -1,8 +1,7 @@
 #pragma once
 
-#include <glm/glm.hpp>
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtx/quaternion.hpp>
+#include "Maths/Vector3.h"
+#include "Maths/Quaternion.h"
 
 #include "Reflection/Reflection.h"
 
@@ -10,50 +9,50 @@ struct Transform
 {
 	REFLECT(Transform);
 
-	glm::vec3 Position{ glm::vec3(0.f) };
+	Vector3 Position{ Vector3(0.f) };
 	PROPERTY(Position);
 
-	glm::quat Rotation{ glm::quat(glm::vec3(0.f)) };
+	Quaternion Rotation{ Quaternion(Vector3(0.f)) };
 	PROPERTY(Rotation);
 
-	glm::vec3 Scale{ glm::vec3(1.f) };
+	Vector3 Scale{ Vector3(1.f) };
 	PROPERTY(Scale, Min(0.0f));
 
 private:
-	glm::vec3 m_EulerAngles{ glm::vec3(0.f) };
+	Vector3 m_EulerAngles{ Vector3(0.f) };
 	PROPERTY(m_EulerAngles, HideInInspector());
 
 public:
 	END_REFLECT(Transform);
 
-	glm::vec3 Right() const
+	Vector3 Right() const
 	{
-		glm::mat4 mat = GetTransformMatrix();
-		return glm::normalize(-glm::vec3(mat[0]));
+		Matrix4 mat = GetTransformMatrix();
+		return Vector3::Normalise(-Vector3(mat.m[0]));
 	}
 
-	glm::vec3 Up() const
+	Vector3 Up() const
 	{
-		glm::mat4 mat = GetTransformMatrix();
-		return glm::normalize(-glm::vec3(mat[1]));
+		Matrix4 mat = GetTransformMatrix();
+		return Vector3::Normalise(-Vector3(mat.m[1]));
 	}
 
-	glm::vec3 Forward() const
+	Vector3 Forward() const
 	{
-		glm::mat4 mat = GetTransformMatrix();
-		return glm::normalize(-glm::vec3(mat[2]));
+		Matrix4 mat = GetTransformMatrix();
+		return Vector3::Normalise(-Vector3(mat.m[2]));
 	}
 
-	glm::vec3 EulerAngles()
+	Vector3 EulerAngles()
 	{
-		return glm::eulerAngles(Rotation);
+		return Rotation.EulerAngles();
 	}
 
-	glm::mat4 GetTransformMatrix() const
+	Matrix4 GetTransformMatrix() const
 	{
-		glm::mat4 T = glm::translate(glm::mat4(1.f), Position);
-		glm::mat4 R = glm::toMat4(Rotation);
-		glm::mat4 S = glm::scale(glm::mat4(1.f), Scale);
+		Matrix4 T = Matrix4::Translate(Matrix4(1.f), Position);
+		Matrix4 R = Rotation.ToMatrix4();
+		Matrix4 S = Matrix4::Scale(Matrix4(1.f), Scale);
 
 		return T * R * S;
 	}
