@@ -12,7 +12,7 @@ struct ReflectionRegistry
 		return components;
 	}
 
-	static auto View(entt::registry& r, entt::entity e)
+	static auto View(Registry& r, Entity e)
 	{
 		return Get() | std::views::filter([e, &r](std::shared_ptr<IComponentReflection> c)
 		{

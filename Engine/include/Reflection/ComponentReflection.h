@@ -1,7 +1,5 @@
 #pragma once
 
-#include <entt/entt.hpp>
-
 #include <vector>
 #include <unordered_map>
 
@@ -15,14 +13,14 @@ struct IComponentReflection
 	virtual IProperty* GetProperty(const char* m_name) const = 0;
 	virtual const std::vector<IProperty*>& GetProperties() const = 0;
 	virtual const char* TryGetHeader(size_t index) const = 0;
-	virtual bool IsOnEntity(entt::registry& r, entt::entity e) const = 0;
-	virtual void Emplace(entt::registry& r, entt::entity e) const = 0;
-	virtual void Erase(entt::registry& r, entt::entity e) const = 0;
-	virtual void Initialise(entt::registry& r, entt::entity e) const = 0;
+	virtual bool IsOnEntity(Registry& r, Entity e) const = 0;
+	virtual void Emplace(Registry& r, Entity e) const = 0;
+	virtual void Erase(Registry& r, Entity e) const = 0;
+	virtual void Initialise(Registry& r, Entity e) const = 0;
 	virtual TypeID GetTypeID() = 0;
 
 	template<typename T>
-	T* GetTarget(entt::registry& r, entt::entity e) const
+	T* GetTarget(Registry& r, Entity e) const
 	{
 		if (!IsOnEntity(r, e))
 			return nullptr;
@@ -33,7 +31,7 @@ struct IComponentReflection
 		}
 		else
 		{
-			return &r.get<T>(e);
+			return &r.Get<T>(e);
 		}
 	}
 };
@@ -72,22 +70,22 @@ struct ComponentReflection : IComponentReflection
 		return nullptr;
 	}
 
-	bool IsOnEntity(entt::registry& r, entt::entity e) const override
+	bool IsOnEntity(Registry& r, Entity e) const override
 	{
-		return r.all_of<T>(e);
+		return r.Has<T>(e);
 	}
 
-	void Emplace(entt::registry& r, entt::entity e) const override
+	void Emplace(Registry& r, Entity e) const override
 	{
-		if (!r.any_of<T>(e)) { r.emplace<T>(e); }
+		if (!r.Has<T>(e)) { r.Emplace<T>(e); }
 	}
 
-	void Erase(entt::registry& r, entt::entity e) const override
+	void Erase(Registry& r, Entity e) const override
 	{
-		if (r.any_of<T>(e)) { r.erase<T>(e); }
+		if (r.Has<T>(e)) { r.Remove<T>(e); }
 	}
 
-	void Initialise(entt::registry& r, entt::entity e) const override
+	void Initialise(Registry& r, Entity e) const override
 	{
 		T* component = GetTarget<T>(r, e);
 		if constexpr (requires { component->Initialise(); })

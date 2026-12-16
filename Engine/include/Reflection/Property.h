@@ -1,12 +1,13 @@
 #pragma once
 
 #include <any> // <-- Not great, find a better alternative
-#include <entt/entt.hpp>
 #include "Reflection/PropertyType.h"
 #include "Reflection/PropertyAttributes.h"
 
 #include <magic_enum/magic_enum.hpp>
 #include <vector>
+
+#include <ECS/Registry.h>
 
 struct IComponentReflection;
 
@@ -31,9 +32,9 @@ struct IProperty
 	virtual const char* Name() const = 0;
 	virtual PropertyType Type() const = 0;
 	virtual const std::vector<std::shared_ptr<PropertyAttribute>> Attributes() const = 0;
-	virtual std::any Get(entt::registry& r, entt::entity e) const = 0;
-	virtual void Set(const std::any& value, entt::registry& r, entt::entity e) const = 0;
-	virtual EnumInfo GetEnumInfo(entt::registry& r, entt::entity e) const = 0;
+	virtual std::any Get(Registry& r, Entity e) const = 0;
+	virtual void Set(const std::any& value, Registry& r, Entity e) const = 0;
+	virtual EnumInfo GetEnumInfo(Registry& r, Entity e) const = 0;
 };
 
 template<typename Target, auto Member>
@@ -58,9 +59,9 @@ struct Property : public IProperty
 		return m_attributes;
 	}
 
-	std::any Get(entt::registry& r, entt::entity e) const override
+	std::any Get(Registry& r, Entity e) const override
 	{
-		Target& o = r.get<Target>(e);
+		Target& o = r.Get<Target>(e);
 		if constexpr (std::is_enum_v<ValueType>)
 		{
 			return GetEnumInfo(r, e);
@@ -71,9 +72,9 @@ struct Property : public IProperty
 		}
 	}
 
-	void Set(const std::any& value, entt::registry& r, entt::entity e) const override
+	void Set(const std::any& value, Registry& r, Entity e) const override
 	{
-		Target& o = r.get<Target>(e);
+		Target& o = r.Get<Target>(e);
 		if constexpr (std::is_enum_v<ValueType>)
 		{
 			EnumInfo enumInfo = GetEnumInfo(r, e);
@@ -86,12 +87,12 @@ struct Property : public IProperty
 		}
 	}
 
-	EnumInfo GetEnumInfo(entt::registry& r, entt::entity e) const override
+	EnumInfo GetEnumInfo(Registry& r, Entity e) const override
 	{
 		EnumInfo result;
 		if constexpr (std::is_enum_v<ValueType>)
 		{
-			Target& o = r.get<Target>(e);
+			Target& o = r.Get<Target>(e);
 			ValueType& value = o.*Member;
 			result.CurrentValue = static_cast<int>(value);
 

@@ -88,13 +88,6 @@ FetchContent_Declare(json
 	GIT_PROGRESS TRUE
 )
 
-FetchContent_Declare(entt
-	GIT_REPOSITORY	https://github.com/skypjack/entt.git
-	GIT_TAG			v4.0.0
-	GIT_SHALLOW TRUE
-	GIT_PROGRESS TRUE
-)
-
 FetchContent_Declare(magic_enum
     GIT_REPOSITORY https://github.com/Neargye/magic_enum.git
     GIT_TAG v0.10.0
@@ -110,7 +103,7 @@ FetchContent_Declare(reproc++
 	GIT_PROGRESS TRUE
 )
 
-FetchContent_MakeAvailable(glfw glm spdlog imgui json entt magic_enum reproc++)
+FetchContent_MakeAvailable(glfw glm spdlog imgui json magic_enum reproc++)
 
 add_library(imgui STATIC
     ${imgui_SOURCE_DIR}/imgui.cpp
@@ -135,7 +128,6 @@ target_link_libraries(${CORE_LIBRARY} PUBLIC glm)
 target_link_libraries(${CORE_LIBRARY} PRIVATE spdlog::spdlog $<$<BOOL:${MINGW}>:ws2_32>)
 target_link_libraries(${CORE_LIBRARY} PUBLIC imgui)
 target_link_libraries(${CORE_LIBRARY} PUBLIC nlohmann_json::nlohmann_json)
-target_link_libraries(${CORE_LIBRARY} PUBLIC EnTT)
 target_link_libraries(${CORE_LIBRARY} PUBLIC magic_enum::magic_enum)
 target_link_libraries(${CORE_LIBRARY} PUBLIC reproc++)
 
