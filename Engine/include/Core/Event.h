@@ -23,10 +23,15 @@ struct Event
 	EventType Type;
 	bool Handled = false;
 
-	union
-	{
-	#define X(m_name, fields) struct m_name##Data { fields } m_name##Args;
+	#define X(m_name, fields) \
+		struct m_name##Data { fields };
 		EVENT_TYPES
-		#undef X
-	};
+	#undef X
+
+    union
+    {
+    #define X(m_name, fields) m_name##Data m_name##Args;
+        EVENT_TYPES
+    #undef X
+    };
 };

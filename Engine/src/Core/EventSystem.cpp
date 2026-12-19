@@ -23,7 +23,7 @@ void EventSystem::AddListener(Subsystem* subsystem)
 
 void EventSystem::RemoveListener(Subsystem& subsystem)
 {
-	m_listenerSystems.erase(std::find(m_listenerSystems.begin(), m_listenerSystems.end(), &subsystem));
+	m_listenerSystems.erase(std::ranges::find(m_listenerSystems.begin(), m_listenerSystems.end(), &subsystem));
 }
 
 void EventSystem::DispatchEvent(Event& event)

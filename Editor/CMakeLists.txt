@@ -30,35 +30,30 @@ FetchContent_Declare(zlib
     GIT_REPOSITORY https://github.com/madler/zlib.git
     GIT_TAG v1.3.1
     GIT_SHALLOW TRUE
+    OVERRIDE_FIND_PACKAGE
+)
+# FetchContent_MakeAvailable(zlib)
+
+set(ZLIB_INCLUDE_DIR "${zlib_SOURCE_DIR}")
+set(ZLIB_LIBRARY zlibstatic)
+
+set(LIBZIP_DO_INSTALL OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(libzip
+    GIT_REPOSITORY https://github.com/nih-at/libzip
+    GIT_TAG v1.12.1
+    GIT_SHALLOW TRUE
 )
 
-FetchContent_Declare(ziplib
-    GIT_REPOSITORY https://bitbucket.org/wbenny/ziplib.git
-    GIT_TAG v0.01
-	GIT_SHALLOW TRUE
-	GIT_PROGRESS TRUE
-)
+FetchContent_MakeAvailable(nfd zlib libzip)
 
-FetchContent_MakeAvailable(nfd zlib ziplib)
-
-add_library(ZipLib STATIC
-    ${ziplib_SOURCE_DIR}/Source/ZipLib/EndOfCentralDirectoryBlock.cpp
-    ${ziplib_SOURCE_DIR}/Source/ZipLib/ZipArchive.cpp
-    ${ziplib_SOURCE_DIR}/Source/ZipLib/ZipArchiveEntry.cpp
-    ${ziplib_SOURCE_DIR}/Source/ZipLib/ZipFile.cpp
-    ${ziplib_SOURCE_DIR}/Source/ZipLib/ZipCentralDirectoryFileHeader.cpp
-    ${ziplib_SOURCE_DIR}/Source/ZipLib/ZipGenericExtraField.cpp
-    ${ziplib_SOURCE_DIR}/Source/ZipLib/ZipLocalFileHeader.cpp
-)
-target_include_directories(ZipLib
-    PUBLIC
-      ${ziplib_SOURCE_DIR}/Source
-)
-target_link_libraries(ZipLib PUBLIC zlibstatic)
+if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB ALIAS zlibstatic)
+endif()
 
 target_link_libraries(${APPLICATION} PUBLIC ${CORE_LIBRARY})
 target_link_libraries(${APPLICATION} PRIVATE nfd)
-target_link_libraries(${APPLICATION} PRIVATE ZipLib)
+target_link_libraries(${APPLICATION} PRIVATE libzip::zip)
 
 add_custom_command(TARGET "${APPLICATION}" POST_BUILD 
     COMMAND ${CMAKE_COMMAND} -E copy 

@@ -10,8 +10,7 @@
 #include <nfd_glfw3.h>
 #include <iostream>
 #include <fstream>
-#include <ZipLib/ZipArchive.h>
-#include <ZipLib/ZipFile.h>
+#include <zip.h>
 
 #include "Build-System/BuildSystem.h"
 
@@ -466,17 +465,32 @@ void ProjectManager::CreateProject(std::filesystem::path projectPath)
 
 void ProjectManager::CreateProjectFromPackage(std::filesystem::path projectPath)
 {
-	ZipArchive::Ptr archive = ZipFile::Open(m_currentPackageSource.string());
+	int error = 0;
+
+    zip_t* archive = zip_open(
+        m_currentPackageSource.string().c_str(),
+        ZIP_RDONLY,
+        &error
+    );
+
+    if (!archive)
+        return;
+
+    zip_int64_t count = zip_get_num_entries(archive, 0);
 
 	std::filesystem::path projectFile;
-	for (size_t i = 0; i < archive->GetEntriesCount(); ++i)
-	{
-		auto entry = archive->GetEntry(i);
+	for (zip_uint64_t i = 0; i < count; ++i)
+    {
+        const char* entryName  = zip_get_name(archive, i, 0);
+		if (!entryName)
+		{
+			continue;
+		}
 
-		std::filesystem::path outputPath = projectPath / entry->GetFullName();
+		std::filesystem::path outputPath = projectPath / entryName;
 
 		// Directory entry
-		if (entry->IsDirectory())
+		if (outputPath.filename().empty())
 		{
 			std::filesystem::create_directories(outputPath);
 			continue;
@@ -485,21 +499,41 @@ void ProjectManager::CreateProjectFromPackage(std::filesystem::path projectPath)
 		// Ensure parent exists
 		std::filesystem::create_directories(outputPath.parent_path());
 
+		// Open archive entry
+		zip_file_t* file = zip_fopen_index(archive, i, 0);
+
+		if (!file)
 		{
-			// Open decompression stream
-			std::istream* decompressStream = entry->GetDecompressionStream();
-
-			// Write file
-			std::ofstream out(outputPath, std::ios::binary);
-
-			out << decompressStream->rdbuf();
+			continue;
 		}
+
+		// Write file
+		std::ofstream out(outputPath, std::ios::binary);
+
+		if (!out)
+		{
+			zip_fclose(file);
+			continue;
+		}
+
+		char buffer[8192];
+		zip_int64_t bytesRead;
+
+		while ((bytesRead = zip_fread(file, buffer, sizeof(buffer))) > 0)
+		{
+			out.write(buffer, bytesRead);
+		}
+
+		zip_fclose(file);
 
 		if (outputPath.extension() == ".solitudeproj")
 		{
 			projectFile = outputPath;
 		}
-	}
+    }
+
+    zip_discard(archive);
+
 	if (projectFile.empty()) { return; }
 
 	LoadProject(projectFile);
