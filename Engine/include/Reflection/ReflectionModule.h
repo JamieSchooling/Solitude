@@ -1,12 +1,12 @@
 #pragma once
 
-#include <vector>
+#include <unordered_map>
 
-#include "Reflection/ComponentReflection.h"
+#include "Reflection/TypeReflection.h"
 
 struct ReflectionModule
 {
-	std::vector<std::shared_ptr<IComponentReflection>> Components;
+	std::unordered_map<TypeID, TypeReflection> Types;
 };
 
 inline ReflectionModule* GetReflectionModule()

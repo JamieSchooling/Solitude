@@ -1,28 +1,21 @@
 #pragma once
 
-#include "Reflection/ComponentReflection.h"
+#include "Reflection/TypeReflection.h"
+
 #include <iostream>
+#include <unordered_map>
 #include <cstdint>
 
 struct ReflectionRegistry
 {
-	static std::vector<std::shared_ptr<IComponentReflection>>& Get()
+	static std::unordered_map<TypeID, TypeReflection>& Get()
 	{
-		static std::vector<std::shared_ptr<IComponentReflection>> components;
-		return components;
+		static std::unordered_map<TypeID, TypeReflection> types;
+		return types;
 	}
 
-	static auto View(Registry& r, Entity e)
+	static TypeReflection* Get(TypeID type)
 	{
-		return Get() | std::views::filter([e, &r](std::shared_ptr<IComponentReflection> c)
-		{
-			return c->IsOnEntity(r, e);
-		});
-	}
-
-	static std::shared_ptr<IComponentReflection> Get(const char* name)
-	{
-		auto it = std::find_if(Get().begin(), Get().end(), [&](std::shared_ptr<IComponentReflection> c) { return std::string(c->Name()) == std::string(name); });
-		return it != Get().end() ? *it : nullptr;
+		return Get().contains(type) ? &Get().at(type) : nullptr;
 	}
 };

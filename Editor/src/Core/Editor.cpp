@@ -18,8 +18,6 @@ Application* CreateApplication()
 
 void Editor::Bootstrap()
 {
-	Logger::Info("Test");
-
 	{
 		AddSubsystem<EventSystem>(UpdatePhase::Always);
 	}
@@ -87,10 +85,11 @@ void Editor::Shutdown()
 void Editor::BuildReflectionRegistry()
 {
 	ReflectionModule* engine = GetReflectionModule();
-	for (auto& comp : engine->Components)
+	for (auto [type, reflection] : engine->Types)
 	{
-		ReflectionRegistry::Get().push_back(comp);
+		ReflectionRegistry::Get()[type] = reflection;
 	}
+	Logger::Info(ReflectionRegistry::Get().size());
 }
 
 void Editor::LoadGameModule()

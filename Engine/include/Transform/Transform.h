@@ -7,24 +7,16 @@
 
 struct Transform
 {
-	REFLECT(Transform);
-
 	Vector3 Position{ Vector3(0.f) };
-	PROPERTY(Position);
 
 	Quaternion Rotation{ Quaternion(Vector3(0.f)) };
-	PROPERTY(Rotation);
 
 	Vector3 Scale{ Vector3(1.f) };
-	PROPERTY(Scale, Min(0.0f));
 
 private:
 	Vector3 m_EulerAngles{ Vector3(0.f) };
-	PROPERTY(m_EulerAngles, HideInInspector());
 
 public:
-	END_REFLECT(Transform);
-
 	Vector3 Right() const
 	{
 		Matrix4 mat = GetTransformMatrix();
@@ -57,3 +49,4 @@ public:
 		return T * R * S;
 	}
 };
+RUNTIME_REFLECT(Transform)

@@ -1,6 +1,8 @@
 add_executable(${APPLICATION})
 
-set_property(TARGET ${APPLICATION} PROPERTY CXX_STANDARD 20)
+set_property(TARGET ${APPLICATION} PROPERTY CXX_STANDARD 26)
+target_compile_options(${APPLICATION} PRIVATE -freflection)
+
 
 target_sources(${APPLICATION}
     PRIVATE

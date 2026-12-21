@@ -2,9 +2,11 @@ add_library (${CORE_LIBRARY} SHARED)
 
 set(SDK_DIR "$<TARGET_FILE_DIR:${APPLICATION}>/resources/SDK")
 set_target_properties(${CORE_LIBRARY} PROPERTIES
-	CXX_STANDARD 20
+	CXX_STANDARD 26
     ARCHIVE_OUTPUT_DIRECTORY "${SDK_DIR}/lib/$<0:>"
 )
+target_compile_options(${CORE_LIBRARY} PRIVATE -freflection)
+
 
 target_compile_definitions(${CORE_LIBRARY} PRIVATE BUILDING_CORE_LIBRARY)
 
@@ -15,7 +17,6 @@ target_sources(${CORE_LIBRARY}
         "src/Core/EventSystem.cpp"
         "src/Core/ModuleLoader.cpp"
         "src/Core/Logger.cpp"
-        "src/Scenes/Scene.cpp"
         "src/Maths/Vector3.cpp" 
         "src/Maths/Vector4.cpp"
         "src/Maths/Quaternion.cpp"
@@ -35,12 +36,9 @@ target_sources(${CORE_LIBRARY}
         "include/Core/Event.h" 
         "include/Core/EventSystem.h" 
         "include/Core/ModuleLoader.h" 
-        "include/Core/Logger.h" 
-        "include/Reflection/Property.h" 
-        "include/Reflection/PropertyType.h" 
+        "include/Core/Logger.h"
         "include/Rendering/Colour.h" 
-        "include/Reflection/PropertyAttributes.h" 
-        "include/Reflection/ComponentReflection.h" 
+        "include/Reflection/PropertyAttributes.h"
         "include/Reflection/ReflectionRegistry.h" 
         "include/Reflection/ReflectionModule.h" 
         "include/Reflection/Reflection.h"
