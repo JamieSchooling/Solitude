@@ -6,6 +6,8 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/quaternion.hpp>
 
+#include <format>
+
 glm::quat ToGLM(const Quaternion& q) { return { q.w, q.x, q.y, q.z }; }
 Quaternion FromGLM(const glm::quat& q) { return { q.w, q.x, q.y, q.z }; }
 
@@ -32,7 +34,7 @@ Quaternion::Quaternion(const Vector3& axis, float radians)
 	w = q.w; x = q.x; y = q.y; z = q.z;
 }
 
-constexpr Quaternion::Quaternion(const Vector3& eulerAngles)
+Quaternion::Quaternion(const Vector3& eulerAngles)
 {
 	glm::quat q(glm::vec3(eulerAngles.x, eulerAngles.y, eulerAngles.z));
 	w = q.w;

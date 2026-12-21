@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ostream>
+#include <format>
 #include <span>
 
 #include "Solitude.h"
@@ -39,4 +39,13 @@ public:
 	Vector3& operator*=(const Vector3& other);
 	Vector3& operator/=(const Vector3& other);
 	bool operator==(Vector3& other);
+};
+
+template <>
+struct std::formatter<Vector3> : std::formatter<std::string>
+{
+    constexpr auto format(const Vector3& value, std::format_context& ctx) const
+    {
+        return std::format_to(ctx.out(), "({}, {}, {})", value.x, value.y, value.z);
+    }
 };
