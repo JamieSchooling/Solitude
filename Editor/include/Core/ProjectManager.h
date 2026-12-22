@@ -96,9 +96,10 @@ private:
 	target_sources(${GAME} PRIVATE ${sources})
 	
 	set_target_properties(${GAME} PROPERTIES
-		CXX_STANDARD 20
+		CXX_STANDARD 26
 		RUNTIME_OUTPUT_DIRECTORY "[PROJECT_LIBRARY_PATH]/$<0:>"
 	)
+	target_compile_options(${GAME} PRIVATE -freflection)
 
 	set(CMAKE_PREFIX_PATH "[ENGINE_SDK_PATH]")
 

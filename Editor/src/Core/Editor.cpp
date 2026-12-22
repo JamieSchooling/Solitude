@@ -11,6 +11,8 @@
 #include <Reflection/Reflection.h>
 #include <Core/Logger.h>
 
+#include "Build-System/BuildSystem.h"
+
 Application* CreateApplication()
 {
 	return new Editor();
@@ -18,6 +20,8 @@ Application* CreateApplication()
 
 void Editor::Bootstrap()
 {
+	BuildSystem::Initialise();
+
 	{
 		AddSubsystem<EventSystem>(UpdatePhase::Always);
 	}
