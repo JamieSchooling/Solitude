@@ -93,7 +93,7 @@ private:
 	add_library(${GAME} SHARED)
 
 	file(GLOB_RECURSE sources CONFIGURE_DEPENDS "[PROJECT_ASSET_PATH]/*.cpp" "[PROJECT_ASSET_PATH]/*.h")
-	target_sources(${GAME} PRIVATE ${sources})
+	target_sources(${GAME} PRIVATE Handshake.cpp ${sources})
 	
 	set_target_properties(${GAME} PROPERTIES
 		CXX_STANDARD 26
@@ -109,23 +109,30 @@ private:
 	
 	)CMAKE";
 
+	const char* m_handshakeScript = R"SCRIPT(
+	#include <Reflection/Reflection.h>
+
+	#include <Core/Logger.h>
+	
+	extern "C" __declspec(dllexport)
+	ReflectionModule* Handshake()
+	{
+		return GetReflectionModule();
+	}
+	)SCRIPT";
+
 	const char* m_sampleHeaderTemplate = R"SCRIPT(
 	#pragma once
 
-	#include <iostream>
+	#include <Reflection/Reflection.h>
 
-	extern "C" __declspec(dllexport)
-	void Handshake();
+	struct SampleComponent {};
+	RUNTIME_REFLECT(SampleComponent);
+
 	)SCRIPT";
 
 	const char* m_sampleScriptTemplate = R"SCRIPT(
 	#include "SampleScript.h"
-	
-	#include <Core/Logger.h>
-	
-	void Handshake() 
-	{
-		Logger::Info("Hello Solitude.");
-	}
+
 	)SCRIPT";
 };

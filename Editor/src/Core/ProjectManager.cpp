@@ -382,8 +382,15 @@ void ProjectManager::CreateProject(std::filesystem::path projectPath)
 	std::filesystem::create_directory(m_currentProjectDataPath);
 	std::filesystem::create_directory(m_currentProjectLibraryPath);
 
+	std::filesystem::path handshakeScript = m_currentProjectLibraryPath / "Handshake.cpp";
 	std::filesystem::path sampleScriptH = m_currentProjectAssetsPath / "SampleScript.h";
 	std::filesystem::path sampleScriptCpp = m_currentProjectAssetsPath / "SampleScript.cpp";
+	std::ofstream handshakeScriptFile(handshakeScript);
+	if (handshakeScriptFile.is_open())
+	{
+		handshakeScriptFile << m_handshakeScript;
+		handshakeScriptFile.close();
+	}
 	std::ofstream sampleScriptHFile(sampleScriptH);
 	if (sampleScriptHFile.is_open())
 	{

@@ -58,6 +58,7 @@ void Editor::Bootstrap()
 	}
 
 	s_projectDirectoryPath = m_projectManager.GetProjectPath();
+	Window::Get().SetTitle("Solitude Editor - " + s_projectDirectoryPath.filename().string());
 
 	BuildReflectionRegistry();
 	LoadGameModule();
@@ -98,7 +99,7 @@ void Editor::BuildReflectionRegistry()
 
 void Editor::LoadGameModule()
 {
-	std::filesystem::path path = s_projectDirectoryPath / "Library" / "GameAssembly";
+	std::filesystem::path path = s_projectDirectoryPath / "Library" / "libGameAssembly";
 
 	void* lib = ModuleLoader::Load(path.string().c_str());
 	if (!lib)
@@ -106,8 +107,13 @@ void Editor::LoadGameModule()
 		return;
 	}
 
-	using HandshakeFn = void (*)();
+	using HandshakeFn = ReflectionModule* (*)();
 	auto fn = ModuleLoader::GetSymbol(lib, "Handshake");
 	HandshakeFn Handshake = reinterpret_cast<HandshakeFn>(fn);
-	Handshake();
+	ReflectionModule* gameReflection = Handshake();
+	for (auto [type, reflection] : gameReflection->Types)
+	{
+		Logger::Info(reflection.Name);
+		ReflectionRegistry::Get()[type] = reflection;
+	}
 }
