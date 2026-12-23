@@ -22,6 +22,7 @@ target_sources(${CORE_LIBRARY}
         "src/Maths/Quaternion.cpp"
         "src/Maths/Matrix4.cpp"
         "src/Rendering/Colour.cpp"
+        "src/Reflection/ReflectionRegistry.cpp"
         
         
     PRIVATE

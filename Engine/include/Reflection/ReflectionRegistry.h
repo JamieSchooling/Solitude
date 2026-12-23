@@ -6,16 +6,15 @@
 #include <unordered_map>
 #include <cstdint>
 
-struct ReflectionRegistry
+#include "Solitude.h"
+
+struct SLTD_API ReflectionRegistry
 {
-	static std::unordered_map<TypeID, TypeReflection>& Get()
-	{
-		static std::unordered_map<TypeID, TypeReflection> types;
-		return types;
-	}
+	static std::unordered_map<TypeID, TypeReflection>& Get();
 
 	static TypeReflection* Get(TypeID type)
 	{
-		return Get().contains(type) ? &Get().at(type) : nullptr;
+		bool contains = Get().contains(type);
+		return contains ? &Get().at(type) : nullptr;
 	}
 };

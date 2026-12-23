@@ -9,13 +9,33 @@
 class Registry
 {
 public:
+	void Clear()
+	{
+		m_nextEntity = 0;
+		m_entities.clear();
+		m_sparse.clear();
+		m_componentStorages.clear();
+	}
+
 	Entity Create()
 	{
-		return m_nextEntity++;
+		Entity e = m_nextEntity++;
+		m_sparse.resize(m_nextEntity);
+		m_sparse[e] = m_entities.size();
+		m_entities.push_back(e);
+		return e;
 	}
 
 	void Destroy(Entity entity)
 	{
+		size_t index = m_sparse[entity];
+		size_t last = m_entities.size() - 1;
+
+		m_entities[index] = std::move(m_entities[last]);
+
+		m_entities.pop_back();
+
+		m_sparse[entity] = 0;
 		for (auto& [type, storage] : m_componentStorages)
 		{
 			storage->Remove(entity);
@@ -71,18 +91,42 @@ public:
 		size_t count = 0;
 		for (auto& [type, storage] : m_componentStorages)
 		{
-			if (storage->Contains(entity)) count++;
+			if (storage->Contains(entity))
+			{
+				count++;
+			}
 		}
 		return count;
 	}
+
+	std::vector<Entity> Entities() const
+	{
+		return m_entities;
+	}
+
+	std::unordered_map<TypeID, void*> AllComponentsOn(Entity entity)
+	{
+		std::unordered_map<TypeID, void*> components;
+		for (auto& [type, storage] : m_componentStorages)
+		{
+			if (storage->Contains(entity))
+			{
+				components[type] = storage->GetRaw(entity);
+			}
+		}
+		return components;
+	}
+
 private:
 	std::unordered_map<TypeID, std::unique_ptr<IComponentStorage>> m_componentStorages;
+	std::vector<Entity> m_entities;
+	std::vector<size_t> m_sparse;
 	Entity m_nextEntity = 0;
 
 	template<typename T>
 	ComponentStorage<T>& GetStorage()
 	{
-		TypeID type = T::TYPE_ID;
+		TypeID type = GetTypeID<T>();
 
 		auto it = m_componentStorages.find(type);
 

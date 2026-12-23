@@ -13,6 +13,7 @@ public:
 	virtual size_t Size() = 0;
 	virtual void Remove(Entity entity) = 0;
 	virtual bool Contains(Entity entity) const = 0;
+	virtual void* GetRaw(Entity entity) = 0;
 	virtual Entity GetEntity(size_t index) const = 0;
 };
 
@@ -38,6 +39,12 @@ public:
 
 		m_sparseSet[entity] = m_componentSet.size() - 1;
 		return component;
+	}
+
+	void* GetRaw(Entity entity) override
+	{
+		size_t index = m_sparseSet.at(entity);
+		return &m_componentSet[index];
 	}
 
 	T& Get(Entity entity)
