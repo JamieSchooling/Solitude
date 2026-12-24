@@ -6,17 +6,17 @@ target_compile_options(${APPLICATION} PRIVATE -freflection)
 
 target_sources(${APPLICATION}
     PRIVATE
-        "src/Core/Editor.cpp"
-        "src/Core/ProjectManager.cpp"
-        "src/Build-System/BuildSystem.cpp"
+        "src/core/editor.cpp"
+        "src/core/project_manager.cpp"
+        "src/build_system/build_system.cpp"
     PRIVATE
     FILE_SET HEADERS
     BASE_DIRS
         include
     FILES
-        "include/Core/Editor.h"
-        "include/Core/ProjectManager.h" 
-        "include/Build-System/BuildSystem.h" )
+        "include/core/editor.h"
+        "include/core/project_manager.h" 
+        "include/build_system/build_system.h" )
 
 target_include_directories(${APPLICATION}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
