@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ecs/component_storage.h"
+#include "ecs/component_registry.h"
 #include "reflection/type_id.h"
 
 #include <memory>
@@ -40,6 +41,16 @@ public:
 		{
 			storage->remove(entity);
 		}
+	}
+
+	void* emplace(TypeID type, Entity entity)
+	{
+		IComponentStorage* storage = get_storage(type);
+		if (storage)
+		{
+			return storage->emplace_(entity);
+		}
+		return nullptr;
 	}
 
 	template<typename T, typename... Args>
@@ -121,6 +132,26 @@ private:
 	std::vector<Entity> m_entities;
 	std::vector<size_t> m_sparse;
 	Entity m_next_entity = 0;
+
+	IComponentStorage* get_storage(TypeID type)
+	{
+		auto it = m_component_storages.find(type);
+
+		if (it == m_component_storages.end())
+		{
+			auto factory = ComponentRegistry::get(type);
+			if (!factory)
+			{
+				return nullptr;
+			}
+			std::unique_ptr<IComponentStorage> storage = factory();
+			auto* ptr = storage.get();
+			m_component_storages.emplace(type, std::move(storage));
+			return ptr;
+		}
+
+		return it->second.get();
+	}
 
 	template<typename T>
 	ComponentStorage<T>& get_storage()

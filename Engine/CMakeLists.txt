@@ -24,6 +24,8 @@ target_sources(${CORE_LIBRARY}
         "src/maths/matrix4.cpp"
         "src/rendering/colour.cpp"
         "src/reflection/reflection_registry.cpp"
+        "src/scene/scene_serialiser.cpp"
+        "src/ecs/component_registry.cpp"
         
         
     PRIVATE
@@ -53,7 +55,11 @@ target_sources(${CORE_LIBRARY}
         "include/maths/vector3.h" 
         "include/maths/vector4.h"
         "include/maths/quaternion.h" 
-        "include/maths/matrix4.h")
+        "include/maths/matrix4.h"
+        "include/scene/scene.h"
+        "include/scene/scene_serialiser.h"
+        "include/ecs/ecs.h"
+        "include/ecs/component_registry.h")
 
 target_include_directories(${CORE_LIBRARY}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"

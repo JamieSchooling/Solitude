@@ -12,8 +12,5 @@ struct SLTD_API ReflectionRegistry
 {
 	static std::unordered_map<TypeID, TypeReflection>& get();
 
-	static TypeReflection* get(TypeID type)
-	{
-		return get().contains(type) ? &get().at(type) : nullptr;
-	}
+	static TypeReflection* get(TypeID type);
 };

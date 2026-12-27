@@ -29,11 +29,14 @@ struct MemberReflection
 	}
 };
 
+using TypeFactory = void*(*)();
+
 struct TypeReflection
 {
 	TypeID type;
 	std::string_view name;
 	std::string_view identifier;
+	TypeFactory factory = nullptr;
 
 	std::vector<MemberReflection> members;
 
@@ -52,6 +55,11 @@ TypeReflection generate_type_metadata()
 	type.type = get_type_id<T>();
 	type.name = std::meta::display_string_of(^^T);
 	type.identifier = std::meta::identifier_of(^^T);
+
+	if constexpr (std::meta::is_default_constructible_type(^^T))
+	{
+		type.factory = []() -> void* { return new T(); };
+	}
 
     template for (constexpr auto field : std::define_static_array(std::meta::nonstatic_data_members_of(^^T, std::meta::access_context::unchecked())))
 	{

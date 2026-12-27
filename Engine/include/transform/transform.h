@@ -3,7 +3,7 @@
 #include "maths/vector3.h"
 #include "maths/quaternion.h"
 
-#include "reflection/reflection.h"
+#include "ecs/ecs.h"
 
 struct Transform
 {
@@ -49,4 +49,4 @@ public:
 		return t * r * s;
 	}
 };
-RUNTIME_REFLECT(Transform)
+COMPONENT(Transform)

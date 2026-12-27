@@ -12,6 +12,7 @@ public:
 
 	virtual size_t size() = 0;
 	virtual void remove(Entity entity) = 0;
+	virtual void* emplace_(Entity entity) = 0;
 	virtual bool contains(Entity entity) const = 0;
 	virtual void* get_raw(Entity entity) = 0;
 	virtual Entity get_entity(size_t index) const = 0;
@@ -24,6 +25,20 @@ public:
 	size_t size() override
 	{
 		return m_component_set.size();
+	}
+
+	void* emplace_(Entity entity) override
+	{
+		m_entity_set.push_back(entity);
+		T& component = m_component_set.emplace_back();
+
+		if (m_sparse_set.size() <= entity)
+		{
+			m_sparse_set.resize(static_cast<size_t>(entity) + 1);
+		}
+
+		m_sparse_set[entity] = m_component_set.size() - 1;
+		return &component;
 	}
 
 	template<typename... Args>

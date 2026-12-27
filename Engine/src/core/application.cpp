@@ -95,7 +95,7 @@ std::filesystem::path Application::get_config_path()
 	PWSTR path = nullptr;
 	SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &path);
 
-	auto config_path = std::filesystem::path(path ? path : L"") / "Solace";
+	auto config_path = std::filesystem::path(path ? path : L"") / "Solitude";
 
 	if (!std::filesystem::exists(config_path))
 	{
@@ -110,7 +110,7 @@ std::filesystem::path Application::get_data_path()
 	PWSTR path = nullptr;
 	SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &path);
 
-	auto data_path = std::filesystem::path(path ? path : L"") / "Solace";
+	auto data_path = std::filesystem::path(path ? path : L"") / "Solitude";
 
 	if (!std::filesystem::exists(data_path))
 	{

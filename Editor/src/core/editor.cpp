@@ -13,6 +13,7 @@
 
 #include "build_system/build_system.h"
 
+#include <ecs/ecs.h>
 Application* create_application()
 {
 	return new Editor();
@@ -94,7 +95,12 @@ void Editor::build_reflection_registry()
 	{
 		ReflectionRegistry::get()[type] = reflection;
 	}
-	Logger::info(ReflectionRegistry::get().size());
+	ModuleECSRegistry* engine_components = get_module_ecs_registry();
+	for (auto [type, factory] : engine_components->storage_factories)
+	{
+		ComponentRegistry::get()[type] = factory;
+	}
+	Logger::info(ComponentRegistry::get().size());
 }
 
 void Editor::load_game_module()

@@ -29,7 +29,16 @@ void BuildSystem::initialise()
 		std::filesystem::create_directory(download_location.parent_path());
 	}
 
-	std::vector<std::string_view> args = { "curl", "-fL", url, "-o", download_location.string() };
+	std::vector<std::string> args = { "curl", "-fL", url.data(), "-o", download_location.string() };
+
+	Logger::info(download_location.string());
+	std::stringstream s;
+	for (auto arg : args)
+	{
+		s << arg;
+		s << " ";
+	}
+	Logger::info(s.str());
 
 	reproc::options options;
 	options.redirect.out.type = reproc::redirect::parent;
