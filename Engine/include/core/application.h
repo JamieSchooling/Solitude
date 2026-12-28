@@ -47,7 +47,7 @@ protected:
 	}
 
 	template<typename T, typename = std::enable_if_t<std::is_base_of<SingletonSubsystem<T>, T>::value>>
-	void remove_susbsystem()
+	void remove_subsystem()
 	{
 		T& subsystem = T::get();
 		auto it = std::find_if(m_subsystems.begin(), m_subsystems.end(),

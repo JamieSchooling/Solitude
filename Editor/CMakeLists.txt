@@ -9,6 +9,8 @@ target_sources(${APPLICATION}
         "src/core/editor.cpp"
         "src/core/project_manager.cpp"
         "src/build_system/build_system.cpp"
+        "src/core/splash_screen.cpp"
+        src/core/progress_tracker.cpp
     PRIVATE
     FILE_SET HEADERS
     BASE_DIRS
@@ -16,7 +18,10 @@ target_sources(${APPLICATION}
     FILES
         "include/core/editor.h"
         "include/core/project_manager.h" 
-        "include/build_system/build_system.h" )
+        "include/build_system/build_system.h" 
+        "include/core/splash_screen.h" 
+        "include/core/progress_tracker.h"
+)
 
 target_include_directories(${APPLICATION}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"

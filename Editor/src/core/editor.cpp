@@ -13,6 +13,9 @@
 
 #include "build_system/build_system.h"
 
+#include "core/splash_screen.h"
+#include "core/progress_tracker.h"
+
 #include <ecs/ecs.h>
 Application* create_application()
 {
@@ -21,22 +24,26 @@ Application* create_application()
 
 void Editor::bootstrap()
 {
-	BuildSystem::initialise();
+	SplashScreen splash;
+	splash.launch([](ProgressTracker progress) 
+	{
+		BuildSystem::initialise(progress.sub_range(0.0F, 1.0F));
+	});
 
 	{
 		add_subsystem<EventSystem>(UpdatePhase::always);
 	}
-
+	
 	{
 		WindowConfig config;
 		config.title = "Solitude Editor - Project Manager";
 		add_subsystem<Window>(UpdatePhase::always, config);
 	}
-
+	
 	ImGuiContext* context = Window::get().init_imgui();
-
+	
 	ImGui::SetCurrentContext(context);
-
+	
 	std::filesystem::path project_path;
 
 	/*for (auto arg : args)
@@ -59,6 +66,16 @@ void Editor::bootstrap()
 	}
 
 	s_project_directory_path = m_project_manager.get_project_path();
+	
+	splash.launch(Window::get().get_glfw_instance(), [this](ProgressTracker progress) 
+	{
+		progress.set_progress(0.0F, "Configuring...");
+		BuildSystem::configure_project(s_project_directory_path, progress.sub_range(0.0F, 0.5F));
+		progress.set_progress(0.5F, "Building...");
+		BuildSystem::build_project_assembly(s_project_directory_path, progress.sub_range(0.5F, 1.0F));
+		progress.set_progress(1.0F);
+	});
+
 	Window::get().set_title("Solitude Editor - " + s_project_directory_path.filename().string());
 
 	build_reflection_registry();
@@ -82,8 +99,9 @@ void Editor::run()
 
 void Editor::shutdown()
 {
-	remove_susbsystem<Window>();
-	remove_susbsystem<EventSystem>();
+	remove_subsystem<Window>();
+	remove_subsystem<EventSystem>();
+
 	m_project_manager.free_project();
 	m_project_manager.serialise_project_data();
 }

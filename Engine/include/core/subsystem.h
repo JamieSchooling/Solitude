@@ -24,7 +24,7 @@ protected:
 };
 
 template<typename Derived>
-class SingletonSubsystem : public Subsystem
+class SLTD_API SingletonSubsystem : public Subsystem
 {
 public:
 	static Derived& get()

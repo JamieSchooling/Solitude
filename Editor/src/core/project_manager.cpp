@@ -14,6 +14,8 @@
 
 #include "build_system/build_system.h"
 
+#include "core/splash_screen.h"
+
 #include <ctime>
 
 #include <core/logger.h>
@@ -307,9 +309,6 @@ ProjectLoadResult ProjectManager::load_project(const std::filesystem::path& proj
 	m_current_project_library_path = m_current_project_path / "Library";
 	//m_startupScene = project_info.startup-scene;
 
-	BuildSystem::configure_project(m_current_project_path);
-	BuildSystem::build_project_assembly(m_current_project_path);
-
 	if (!exists_in_project_list(project_path)) m_project_list.push_back(project_info);
 	serialise_project_list();
 	m_is_project_loaded = true;
@@ -443,10 +442,6 @@ void ProjectManager::create_project(const std::filesystem::path& project_path)
 		// Handle file opening errors appropriately
 		throw std::runtime_error("Unable to open file for writing: " + cmake_list.string());
 	}
-
-
-	BuildSystem::configure_project(m_current_project_path);
-	BuildSystem::build_project_assembly(m_current_project_path);
 
 	JSON json = create_project_json();
 
